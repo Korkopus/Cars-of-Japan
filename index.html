@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Japan Map</title>
 
-  <!-- Leaflet map library (loaded from the web, nothing to download) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
@@ -22,8 +21,8 @@
     .popup-category { font-size: 0.8rem; color: #666; }
     .popup-photo {
       display: block; width: auto; height: auto;
-      max-width: var(--photo-max, 500px); /* never wider than the screen allows */
-      max-height: 60vh;                   /* tall photos still fit on screen */
+      max-width: var(--photo-max, 500px); 
+      max-height: 60vh;                   
       border-radius: 6px; margin-bottom: 8px;
     }
   </style>
@@ -37,32 +36,23 @@
   </header>
   <div id="map"></div>
 
-  <!-- Your locations live in this file -->
   <script src="places.js"></script>
 
   <script>
-    // 1. The area of Japan the map is limited to:
-    //    [south-west corner], [north-east corner] as [latitude, longitude]
-    //    (covers Okinawa in the south-west up to Hokkaido in the north-east)
     const japanBounds = L.latLngBounds([23.5, 122.0], [46.0, 149.0]);
 
-    // 2. Create the map and lock it to Japan
     const map = L.map('map', {
-      maxBounds: japanBounds,      // can't drag the map away from Japan
-      maxBoundsViscosity: 1.0      // the edge is solid, not springy
+      maxBounds: japanBounds,     
+      maxBoundsViscosity: 1.0      
     });
     map.fitBounds(japanBounds);
 
-    // Don't allow zooming out further than "all of Japan"
-    // (recalculated if the window size changes, e.g. rotating a phone)
     function lockZoom() {
       map.setMinZoom(map.getBoundsZoom(japanBounds));
     }
     lockZoom();
     map.on('resize', lockZoom);
 
-    // 3. Background maps (all free, no API key needed).
-    //    A switcher in the top-right corner lets viewers change between them.
     const streets = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
@@ -73,34 +63,28 @@
       maxZoom: 19,
       attribution: 'Tiles &copy; Esri'
     });
-    // OpenStreetMap works once the map is online (on GitHub Pages),
-    // but blocks pages opened directly from your computer.
+  
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors'
     });
 
-    streets.addTo(map); // the default background
+    streets.addTo(map); 
     L.control.layers({
       "Streets": streets,
       "Satellite": satellite,
       "OpenStreetMap (online only)": osm
     }).addTo(map);
 
-    // 4. Colors for each category (add your own categories here)
     const colors = {
       "Landmark": "#e63946",
       "Nature": "#2a9d8f",
       "Food": "#f4a261"
     };
 
-    // 5. Add a marker for every place in places.js that is inside Japan
-    //    (places outside Japan are skipped)
     const japanPlaces = places.filter(p => japanBounds.contains([p.lat, p.lng]));
     const markers = [];
 
-    // Widest a popup (and its photo) can get: 500px, or less on small screens.
-    // Change 500 to make popups allowed to grow bigger or smaller.
     const popupMax = Math.min(500, window.innerWidth - 80);
     document.documentElement.style.setProperty('--photo-max', popupMax + 'px');
     japanPlaces.forEach(place => {
@@ -117,7 +101,6 @@
          <p>${place.description}</p>`,
         { maxWidth: popupMax }
       );
-      // Once the photo finishes loading, resize the popup to fit it
       marker.on('popupopen', e => {
         const img = e.popup.getElement().querySelector('img');
         if (img && !img.complete) {
@@ -129,7 +112,6 @@
       markers.push(marker);
     });
 
-    // 6. Fill the dropdown with categories and make it filter markers
     const filter = document.getElementById('filter');
     [...new Set(japanPlaces.map(p => p.category))].forEach(cat => {
       filter.add(new Option(cat, cat));
