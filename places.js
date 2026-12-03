@@ -54,5 +54,13 @@ const places = [
     category: "Honda Civic Type R",
     description: "Most well-known Front Wheel Drive sports sedan.",
     photo: "Honda Civic Type R.jpg"
+  },
+  {
+    name: "Tokyo Prefecture",
+    lat: 35.7075,
+    lng: 139.4942,
+    category: "Toyota Land Cruiser 250",
+    description: "A boxy offroad car assembled in Tokyo.",
+    photo: "Toyota Land Cruiser 250.jpg"
   }
 ];
